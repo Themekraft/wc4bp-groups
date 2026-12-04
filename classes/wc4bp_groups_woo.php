@@ -304,7 +304,7 @@ class wc4bp_groups_woo extends wc4bp_groups_woo_base
 				// phpcs:enable WordPress.Security.NonceVerification.Missing
 				if (!empty($wc4bp_groups_json)) {
 					$wc4bp_groups_json = html_entity_decode($wc4bp_groups_json);
-					$groups_array = json_decode($wc4bp_groups_json);
+					$groups_array = self::filter_submitted_groups(json_decode($wc4bp_groups_json), $product->get_id());
 					$groups = array();
 					foreach ($groups_array as $key => $value) {
 						$groups[$key] = $value;
@@ -352,7 +352,12 @@ class wc4bp_groups_woo extends wc4bp_groups_woo_base
 					}
 				}
 			} else {
-				$wc4bp_groups_json = esc_attr($_POST['_wc4bp_groups_json']); // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput -- WooCommerce verifies woocommerce_meta_nonce before woocommerce_process_product_meta; escaped with esc_attr() and unslashed by update_post_meta().
+				$wc4bp_groups_json = isset($_POST['_wc4bp_groups_json']) ? $_POST['_wc4bp_groups_json'] : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput -- WooCommerce verifies woocommerce_meta_nonce before woocommerce_process_product_meta; escaped with esc_attr() below and unslashed by update_post_meta().
+				if (!empty($wc4bp_groups_json) && !self::current_user_can_assign_any_group()) {
+					$groups = self::filter_submitted_groups(json_decode(html_entity_decode(wp_unslash($wc4bp_groups_json))), $post_id);
+					$wc4bp_groups_json = empty($groups) ? '' : wp_slash(wp_json_encode($groups));
+				}
+				$wc4bp_groups_json = esc_attr($wc4bp_groups_json);
 				$wc4bp_groups_json_old = get_post_meta($post_id, '_wc4bp_groups_json', true);
 				if (!empty($wc4bp_groups_json)) {
 					if ($wc4bp_groups_json != $wc4bp_groups_json_old) {
