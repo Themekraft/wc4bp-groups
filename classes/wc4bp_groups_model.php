@@ -37,6 +37,9 @@ class wc4bp_groups_model
 
 			if (!empty($groups['groups'])) {
 				foreach ($groups['groups'] as $group_id) {
+					if (!wc4bp_groups_woo_base::current_user_can_assign_group($group_id->group_id)) {
+						continue;
+					}
 					$group = new BP_Groups_Group($group_id->group_id);
 					$groups_founded[$group_id->group_id] = esc_attr($group->name);
 				}

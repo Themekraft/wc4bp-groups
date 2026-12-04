@@ -15,7 +15,7 @@ if (!defined('ABSPATH')) {
 class wc4bp_groups_manager
 {
 	private static $plugin_slug = 'wc4bp_groups';
-	protected static $version = '1.4.14';
+	protected static $version = '1.4.15';
 
 	public function __construct()
 	{
@@ -95,7 +95,8 @@ class wc4bp_groups_manager
 			wp_enqueue_script('wc4bp_groups');
 			wp_localize_script('wc4bp_groups', 'wc4bp_groups', array(
 				'ajax_url' => admin_url('admin-ajax.php'),
-				'post_id' => $post->ID,
+				// The BuddyForms submission screen in wp-admin renders product forms without a global post.
+				'post_id' => ($post instanceof WP_Post) ? $post->ID : 0,
 				'search_groups_nonce' => wp_create_nonce('wc4bp-nonce'),
 				'is_force' => $force,
 				'general_error' => wc4bp_groups_manager::translation('General Error, contact the admin. #1'),
