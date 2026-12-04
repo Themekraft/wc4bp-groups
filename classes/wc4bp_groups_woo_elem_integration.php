@@ -33,7 +33,8 @@ class wc4bp_groups_woo_elem_integration
 	{
 		global $post;
 
-		$buddyform = get_post_meta($post->ID, '_buddyforms_options', true);
+		// BuddyForms' template AJAX sets a placeholder stdClass as the global post.
+		$buddyform = ($post instanceof WP_Post) ? get_post_meta($post->ID, '_buddyforms_options', true) : array();
 
 		$hook_field_types = array('woocommerce');
 
